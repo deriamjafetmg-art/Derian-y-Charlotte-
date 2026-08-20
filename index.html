@@ -32,19 +32,22 @@ footer{text-align:center;padding:80px 20px 110px;background:#0b070b}.heart{font-
 #lightbox{position:fixed;inset:0;background:#000e;z-index:50;display:none;place-items:center;padding:25px}.lightbox-img{max-width:95vw;max-height:88vh;object-fit:contain;border-radius:16px}.close{position:absolute;right:18px;top:15px;color:white;background:#ffffff18;border:0;border-radius:50%;width:42px;height:42px;font-size:1.3rem;cursor:pointer}
 .confetti{position:fixed;top:-20px;z-index:60;font-size:18px;animation:fall 2.8s linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(600deg);opacity:0}}
 @media(max-width:600px){.gallery{grid-template-columns:1fr}.photo.wide{grid-column:span 1;aspect-ratio:4/5}.nav{width:calc(100% - 18px);justify-content:center}.nav a{padding:8px 7px}.music small{display:none}}
+
+.opened .hero-content{animation:heroExit 1s ease forwards}@keyframes heroExit{to{opacity:.15;transform:scale(.97)}}
 </style>
 </head>
 <body>
-<div class="music"><span>🎵</span><small>Para nosotros</small><button id="musicBtn" aria-label="Abrir canción">▶</button></div>
+<div class="music"><span>🎵</span><small id="musicLabel">Para nosotros</small><button id="musicBtn" aria-label="Pausar o reproducir música">▶</button></div>
 
-<header class="hero">
+<header class="hero" id="inicio">
 <div class="glow"></div><div class="hero-content">
-<div class="eyebrow">Una pequeña sorpresa</div>
+<div class="eyebrow">Para ti, Charlotte</div>
 <div class="heart">♥</div>
 <h1>Charlotte</h1>
 <p class="date">12 · 08 · 2025</p>
-<p>De todas las historias que podían comenzar, me alegra que la nuestra haya encontrado su camino.</p>
-<a class="btn" href="#historia">Abrir nuestro recuerdo ♥</a>
+<p>Tengo una pequeña sorpresa preparada para ti...</p>
+<button class="btn" id="openSurprise">Abrir mi sorpresa ♥</button>
+<p id="musicStatus" style="font-size:.78rem;opacity:.75;margin-top:14px">Toca el botón para comenzar</p>
 </div></header>
 
 <main class="wrap">
@@ -116,8 +119,26 @@ Gracias por cada día, incluso los difíciles. Sobre todo por esos.</div></secti
 
 <!-- YouTube no descarga la canción: al tocar ▶ se abre el video oficial en YouTube. -->
 <script>
-const song="https://www.youtube.com/watch?v=IbE7peGTpmc";
-document.getElementById('musicBtn').addEventListener('click',()=>window.open(song,'_blank','noopener'));
+const audio = new Audio("cancion.mp3");
+audio.loop = true;
+audio.volume = 0.65;
+let playing = false;
+
+function startExperience(){
+  audio.play().then(()=>{
+    playing = true;
+    document.getElementById('musicBtn').textContent = '❚❚';
+    document.getElementById('musicStatus').textContent = 'La música ya está sonando ♥';
+  }).catch(()=>{
+    document.getElementById('musicStatus').textContent = 'Toca ▶ para activar la música';
+  });
+  document.body.classList.add('opened'); document.getElementById('historia').scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('openSurprise').addEventListener('click', startExperience);
+document.getElementById('musicBtn').addEventListener('click', ()=>{
+  if(playing){ audio.pause(); playing=false; document.getElementById('musicBtn').textContent='▶'; }
+  else { audio.play(); playing=true; document.getElementById('musicBtn').textContent='❚❚'; }
+});
 document.querySelectorAll('.photo img').forEach(img=>img.addEventListener('click',()=>{document.getElementById('lightboxImg').src=img.src;document.getElementById('lightbox').style.display='grid'}));
 document.getElementById('close').addEventListener('click',()=>document.getElementById('lightbox').style.display='none');
 document.getElementById('lightbox').addEventListener('click',e=>{if(e.target.id==='lightbox')e.currentTarget.style.display='none'});
